@@ -1,0 +1,10 @@
+{
+  "Name": "RollCall",
+  "InternalName": "RollCall",
+  "Author": "Vali",
+  "Punchline": "See who has not rolled on loot yet.",
+  "Description": "Shows the loot timer and who has not rolled or passed yet. Opens with the loot window and at the end of a duty while you wait on others. /rollcall shows or hides it.",
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/Valiice/RollCall",
+  "Tags": ["loot", "roll", "alliance", "raid"]
+}

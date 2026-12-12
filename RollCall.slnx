@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="RollCall.Core/RollCall.Core.csproj" />
+  <Project Path="RollCall.Tests/RollCall.Tests.csproj" />
+  <Project Path="RollCall/RollCall.csproj" />
+</Solution>
