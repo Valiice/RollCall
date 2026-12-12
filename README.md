@@ -1,47 +1,84 @@
 # RollCall
 
-A Dalamud plugin for FFXIV that shows who has not rolled on loot yet.
+[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/Valiice/RollCall/total?style=flat-square&color=blue)](https://github.com/Valiice/RollCall/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/Valiice/RollCall?include_prereleases&style=flat-square&color=green)](https://github.com/Valiice/RollCall/releases/latest)
+[![GitHub License](https://img.shields.io/github/license/Valiice/RollCall?style=flat-square&color=orange)](LICENSE.md)
+[![GitHub Issues](https://img.shields.io/github/issues/Valiice/RollCall?style=flat-square)](https://github.com/Valiice/RollCall/issues)
+[![Download Latest Zip](https://img.shields.io/badge/Download-Latest%20Zip-blue?style=flat-square)](https://github.com/Valiice/RollCall/releases/latest/download/RollCall.zip)
 
-Loot sits until everyone eligible has rolled or passed, or the 5 minute timer runs out. RollCall shows the timer for each pending item and the players who have done neither.
+See who has not rolled on loot yet.
 
-## When it shows
+Loot sits in the chest until everyone has rolled or passed, or the 5 minute timer runs out. The game does not tell you who the group is waiting for. RollCall shows a small card next to the loot window with the timer for each item and the players who still have to roll or pass on it. When an item is awarded, it shows what everyone rolled.
 
-- While the game's loot window is open.
-- After the duty is complete, once you have rolled or passed on everything and loot is still pending.
-- `/rollcall` shows or hides it by hand until the loot clears. The x in the header hides it until the loot window opens again.
+## Installation
+
+1. Add my custom plugin repository: [https://raw.githubusercontent.com/Valiice/DalamudPluginRepo/master/repo.json](https://github.com/Valiice/DalamudPluginRepo)
+2. Search for **RollCall** in the Plugin Installer.
+3. Install and Enable.
+
+Not on the official repo. Alternatively, build with `dotnet build RollCall/RollCall.csproj -c Release` and load `RollCall/bin/Release/RollCall` as a dev plugin.
+
+## Usage
+
+There is nothing to set up. The card opens and closes by itself.
+
+1. Open the loot window when a chest drops. The card appears next to it.
+2. Each item shows its timer and, under it, everyone who has not rolled or passed yet. A name disappears the moment that player rolls or passes.
+3. Roll or pass yourself. Your own Need or Greed number shows on the item right away.
+4. During a duty the card closes together with the loot window. After the duty is complete it stays open while you wait on others, so you can see who is holding up the loot.
+
+`/rollcall` shows or hides the card by hand. The x in the header hides it until the loot window opens again.
 
 ## Labels
 
-The game announces every roll and every pass to the players who share the loot. So anyone listed under an item has done neither yet.
+Every player listed under an item gets a label that says how far along they are.
 
 | Label | Meaning |
-|---|---|
-| `idle` | Did nothing for the full timer of an earlier item and has not touched this chest. |
+|-------|---------|
+| `you` | You still have to roll or pass on this item. |
 | `waiting` | Has not rolled or passed on anything in this chest. |
 | `deciding` | Rolled or passed on another item in this chest, but not on this one yet. |
-| `unknown` | RollCall started after the item appeared (plugin reload, reconnect), so it may have missed this player's roll or pass. |
-| `you` | You still owe a roll or pass yourself. |
+| `idle` | Let the full timer run out on an earlier item and has not touched this chest either. Probably away. |
+| `unknown` | RollCall started after the item appeared, for example after a plugin reload, so it may have missed this player's roll or pass. |
+| `all done` | Everyone has rolled or passed. The item is about to be awarded. |
 
-In alliance raids the list starts with your own party. If someone from another party acts on an item, that item switches to the full alliance.
+The pill under the header counts how many different players the group is still waiting on.
+
+In alliance raids the list starts with your own party. As soon as someone from another party rolls or passes on an item, that item shows the full alliance.
 
 ## Roll numbers
 
-Your own Need or Greed number shows on the item as soon as you roll. The game only announces everyone else's numbers when the item is awarded, so that is when RollCall can show them: the item stays on the card as "awarded" with each roll listed and the winner in green.
+The game only announces other players' numbers at the moment an item is awarded. Until then RollCall can show that someone rolled or passed, but not what they rolled.
 
-After the duty is complete, awarded items keep the card up for 30 seconds. During the duty they are only listed while the card is already open, and never open it themselves. An item that goes to someone without any roll being announced shows that player with "no roll".
-
-## Limits
-
-- Two copies of the same item in one chest show as one line.
-- A player who cannot roll at all (left the duty, not eligible) can stay listed until the item resolves.
+- Your own number shows as soon as you roll.
+- When an item is awarded it stays on the card as "awarded", with every roll listed and the winner in green.
+- After the duty is complete, awarded items keep the card open for 30 seconds.
+- During a duty, awarded items are only listed while the card is already open. They never open the card themselves.
+- An item that goes to someone without a roll being announced shows that player with "no roll". This happens when the timer runs out and nobody rolled.
 
 ## Settings
 
-The cog in the window header opens the settings. "Debug trace" writes loot, rolls and party state to `trace.log` in the plugin's config folder, for troubleshooting. It is off by default. "Hide Support button" removes the Ko-fi button from the header.
+The cog in the header opens the settings.
 
-## Building
+| Setting | Default | Does |
+|---------|---------|------|
+| Debug trace | Off | Writes loot, rolls and party state to `trace.log` in the plugin's config folder, for troubleshooting. |
+| Hide Support button | Off | Removes the Ko-fi button from the header. |
 
-```
-dotnet build -c Release
-dotnet test
-```
+## Limitations
+
+- Passes are not shown. A player who passed simply drops off the list.
+- Two copies of the same item in one chest show as one line.
+- A player who cannot roll at all, because they left the duty or are not eligible, can stay listed until the item is awarded.
+- If you load the plugin while loot is already pending, players on those items show as `unknown`.
+- The plugin reads the loot list straight from the game's memory, so a game patch can break it until the plugin is updated.
+
+## Privacy
+
+RollCall only reads what the game already sent to your client. Nothing is requested from the server and nothing leaves your machine.
+
+## License & Copyright
+
+Copyright © 2026 Valiice
+
+RollCall is licensed under the GNU Affero General Public License v3.0; see [LICENSE](LICENSE.md) for details. You are free to use, modify, and redistribute the source code, provided derivative works keep the same license, credit this project with a link back to [https://github.com/Valiice/RollCall](https://github.com/Valiice/RollCall), and retain this copyright notice.
