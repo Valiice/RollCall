@@ -1,6 +1,6 @@
 namespace RollCall.Core;
 
-public readonly record struct CardInputs(bool HasLoot, bool HasResults, bool LootWindowOpen, bool WaitingOnOthers, bool DutyDone, bool CardOpen);
+public readonly record struct CardInputs(bool HasLoot, bool HasResults, bool LootWindowOpen, bool WaitingOnOthers, bool DutyDone, bool CardOpen, bool ResultsDuringDuty = false);
 
 public enum Dismissal
 {
@@ -60,7 +60,7 @@ public sealed class CardVisibility
         this.WasActive = active;
         this.lootWindowWasOpen = now.LootWindowOpen;
         this.Shown = this.forced
-            ?? ((now.HasResults && now.DutyDone) || (now.HasLoot && (now.LootWindowOpen || (now.DutyDone && now.WaitingOnOthers))));
+            ?? ((now.HasResults && (now.DutyDone || now.ResultsDuringDuty)) || (now.HasLoot && (now.LootWindowOpen || (now.DutyDone && now.WaitingOnOthers))));
         return this.Shown;
     }
 }

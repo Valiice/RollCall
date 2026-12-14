@@ -30,6 +30,8 @@ public sealed class Plugin : IDalamudPlugin
     private readonly RollTracker tracker = new();
     private readonly CardVisibility card = new();
     private readonly MainWindow mainWindow;
+    private readonly Configuration configuration;
+    private DevBridge? devBridge;
 
     private bool awake;
     private bool tickNow;
@@ -43,6 +45,8 @@ public sealed class Plugin : IDalamudPlugin
         var configuration = Configuration.Load(pluginInterface);
         Diagnostics.Enabled = configuration.DebugTrace;
         Diagnostics.Event("plugin loaded");
+        this.configuration = configuration;
+        this.tracker.ResultSeconds = configuration.ResultSeconds;
         this.mainWindow = new MainWindow(this.tracker, configuration);
         this.windowSystem.AddWindow(this.mainWindow);
 
@@ -60,6 +64,26 @@ public sealed class Plugin : IDalamudPlugin
             {
                 HelpMessage = "Show or hide the RollCall window.",
             });
+            this.devBridge = new DevBridge(
+                "RollCall",
+                () => new
+                {
+                    windowOpen = this.mainWindow.IsOpen,
+                    trace = Diagnostics.Enabled,
+                    awake = this.awake,
+                    dutyDone = this.dutyDone,
+                    waitingOnOthers = this.tracker.WaitingOnOthers,
+                    blockers = this.tracker.Blockers,
+                    items = this.tracker.Items,
+                    results = this.tracker.Results,
+                },
+                new Dictionary<string, Action>
+                {
+                    ["open"] = () => { if (!this.mainWindow.IsOpen) this.Toggle(); },
+                    ["close"] = () => { if (this.mainWindow.IsOpen) this.Toggle(); },
+                    ["trace-on"] = () => Diagnostics.Enabled = true,
+                    ["trace-off"] = () => Diagnostics.Enabled = false,
+                });
             this.Wake("plugin load");
         }
         catch
@@ -73,6 +97,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private void Teardown()
     {
+        this.devBridge?.Dispose();
         Services.CommandManager.RemoveHandler(CommandName);
         Services.ClientState.TerritoryChanged -= this.OnTerritoryChanged;
         Services.DutyState.DutyCompleted -= this.OnDutyCompleted;
@@ -138,7 +163,7 @@ public sealed class Plugin : IDalamudPlugin
 
         var hasResults = this.tracker.Results.Count > 0;
         var lootWindowOpen = LootReader.LootWindow().IsVisible;
-        var shown = this.card.Update(new CardInputs(hasLoot, hasResults, lootWindowOpen, this.tracker.WaitingOnOthers, this.dutyDone, this.mainWindow.IsOpen), elapsed);
+        var shown = this.card.Update(new CardInputs(hasLoot, hasResults, lootWindowOpen, this.tracker.WaitingOnOthers, this.dutyDone, this.mainWindow.IsOpen, this.configuration.ResultsDuringDuty), elapsed);
         this.mainWindow.IsOpen = shown;
         if (this.card.Dismissal == Dismissal.CloseButton)
             Diagnostics.Event("card closed with its own button or Escape");

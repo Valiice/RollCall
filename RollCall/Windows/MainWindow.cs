@@ -17,6 +17,8 @@ public class MainWindow : Window
     private const float LowTime = 30;
     private const float ItemGap = 4;
     private const float DockGap = 8;
+    private const float SliderWidth = 120;
+    private const int MaxResultSeconds = 120;
 
     private static readonly (Vector4 Color, string Text, string Hint) Unknown =
         (Theme.Muted, "unknown", "RollCall started after this item appeared, so it may have missed this player's roll or pass.");
@@ -93,6 +95,29 @@ public class MainWindow : Window
 
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip($"Records loot, rolls and party state for troubleshooting.{Environment.NewLine}{Diagnostics.TracePath}");
+
+        var seconds = this.configuration.ResultSeconds;
+        ImGui.SetNextItemWidth(SliderWidth * ImGuiHelpers.GlobalScale);
+        if (ImGui.SliderInt("Keep awarded items (seconds)", ref seconds, 0, MaxResultSeconds))
+        {
+            this.configuration.ResultSeconds = seconds;
+            this.tracker.ResultSeconds = seconds;
+        }
+
+        if (ImGui.IsItemDeactivatedAfterEdit())
+            this.configuration.Save();
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("How long an awarded item and its rolls stay on the card. 0 turns it off.");
+
+        var duringDuty = this.configuration.ResultsDuringDuty;
+        if (ImGui.Checkbox("Show awarded items during the duty", ref duringDuty))
+        {
+            this.configuration.ResultsDuringDuty = duringDuty;
+            this.configuration.Save();
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Off: awarded items only open the card after the duty is complete. On: they also open it mid duty.");
 
         var hideSupport = this.configuration.HideSupportButton;
         if (ImGui.Checkbox("Hide Support button", ref hideSupport))

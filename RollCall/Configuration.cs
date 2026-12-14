@@ -11,6 +11,10 @@ public class Configuration : IPluginConfiguration
 
     public bool HideSupportButton { get; set; }
 
+    public int ResultSeconds { get; set; } = 30;
+
+    public bool ResultsDuringDuty { get; set; }
+
     public static Configuration Load(IDalamudPluginInterface pluginInterface) =>
         pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
