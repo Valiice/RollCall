@@ -19,6 +19,7 @@ public class MainWindow : Window
     private const float DockGap = 8;
     private const float SliderWidth = 120;
     private const int MaxResultSeconds = 120;
+    private const float NoticeWidth = 300;
 
     private static readonly (Vector4 Color, string Text, string Hint) Unknown =
         (Theme.Muted, "unknown", "RollCall started after this item appeared, so it may have missed this player's roll or pass.");
@@ -59,12 +60,23 @@ public class MainWindow : Window
     public override void Draw()
     {
         var open = this.IsOpen;
-        if (Theme.Header(Title, ref open, "Hide until the loot window opens again. /rollcall brings it back.", !this.configuration.HideSupportButton))
+        if (Theme.Header(Title, ref open, "Hide until the loot window opens again. /rollcall brings it back.", this.configuration.ShowHeaderLinks))
             this.ShowSettings = !this.ShowSettings;
         this.IsOpen = open;
 
         if (this.ShowSettings)
             this.DrawSettings();
+
+        if (!this.configuration.DiscordNoticeDismissed)
+        {
+            DiscordNotice.Draw(
+                this.configuration,
+                "We now have a Discord!",
+                "Help, ideas and release news for all of Vali's plugins.",
+                "Join",
+                NoticeWidth * ImGuiHelpers.GlobalScale,
+                markNew: false);
+        }
 
         var items = this.tracker.Items;
         var results = this.tracker.Results;
@@ -119,10 +131,10 @@ public class MainWindow : Window
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Off: awarded items only open the card after the duty is complete. On: they also open it mid duty.");
 
-        var hideSupport = this.configuration.HideSupportButton;
-        if (ImGui.Checkbox("Hide Support button", ref hideSupport))
+        var showLinks = this.configuration.ShowHeaderLinks;
+        if (ImGui.Checkbox("Show Support and Discord buttons", ref showLinks))
         {
-            this.configuration.HideSupportButton = hideSupport;
+            this.configuration.ShowHeaderLinks = showLinks;
             this.configuration.Save();
         }
     }

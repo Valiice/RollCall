@@ -66,7 +66,7 @@ The cog in the header opens the settings.
 | Debug trace | Off | Writes loot, rolls and party state to `trace.log` in the plugin's config folder, for troubleshooting. |
 | Keep awarded items (seconds) | 30 | How long an awarded item and its rolls stay on the card. 0 turns it off. |
 | Show awarded items during the duty | Off | Lets awarded items open the card mid duty, not only after the duty is complete. |
-| Hide Support button | Off | Removes the Ko-fi button from the header. |
+| Show Support and Discord buttons | On | Shows the Ko-fi and Discord buttons in the header. |
 
 ## Limitations
 
