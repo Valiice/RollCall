@@ -30,6 +30,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly RollTracker tracker = new();
     private readonly CardVisibility card = new();
     private readonly MainWindow mainWindow;
+    private readonly ChangelogWindow changelogWindow;
     private readonly Configuration configuration;
     private DevBridge? devBridge;
 
@@ -47,8 +48,22 @@ public sealed class Plugin : IDalamudPlugin
         Diagnostics.Event("plugin loaded");
         this.configuration = configuration;
         this.tracker.ResultSeconds = configuration.ResultSeconds;
+        var current = typeof(Plugin).Assembly.GetName().Version ?? new Version();
+        var all = LoadChangelog();
+        // Dev builds keep the csproj version, so notes for the next release would otherwise be hidden.
+        var releases = pluginInterface.IsDev ? all : Changelog.Shipped(all, current);
+        var seenUpTo = releases.Select(r => r.Version).Append(current).Max()!;
+        this.changelogWindow = new ChangelogWindow(releases, configuration, () => MarkSeen(configuration, seenUpTo));
         this.mainWindow = new MainWindow(this.tracker, configuration);
         this.windowSystem.AddWindow(this.mainWindow);
+        this.windowSystem.AddWindow(this.changelogWindow);
+
+        var unseen = Changelog.Unseen(releases, configuration.LastSeenVersion, freshInstall: pluginInterface.Reason == PluginLoadReason.Installer);
+        Diagnostics.Event($"changelog: last seen {configuration.LastSeenVersion ?? "none"}, running {current}, {releases.Count} releases, {unseen.Count} unseen, load reason {pluginInterface.Reason}");
+        if (unseen.Count > 0)
+            this.changelogWindow.Show(unseen);
+        else
+            MarkSeen(configuration, seenUpTo);
 
         // Dalamud never calls Dispose on a plugin whose ctor threw, so tear down ourselves.
         try
@@ -69,6 +84,10 @@ public sealed class Plugin : IDalamudPlugin
                 () => new
                 {
                     windowOpen = this.mainWindow.IsOpen,
+                    changelogOpen = this.changelogWindow.IsOpen,
+                    lastSeen = this.configuration.LastSeenVersion,
+                    discordDismissed = this.configuration.DiscordNoticeDismissed,
+                    showHeaderLinks = this.configuration.ShowHeaderLinks,
                     trace = Diagnostics.Enabled,
                     awake = this.awake,
                     dutyDone = this.dutyDone,
@@ -83,6 +102,9 @@ public sealed class Plugin : IDalamudPlugin
                     ["close"] = () => { if (this.mainWindow.IsOpen) this.Toggle(); },
                     ["trace-on"] = () => Diagnostics.Enabled = true,
                     ["trace-off"] = () => Diagnostics.Enabled = false,
+                    ["changelog"] = () => this.changelogWindow.Show([]),
+                    ["close-changelog"] = () => this.changelogWindow.IsOpen = false,
+                    ["discord-reset"] = () => this.configuration.DiscordNoticeDismissed = false,
                 });
             this.Wake("plugin load");
         }
@@ -108,6 +130,27 @@ public sealed class Plugin : IDalamudPlugin
         Services.PluginInterface.UiBuilder.OpenMainUi -= this.Toggle;
         Services.PluginInterface.UiBuilder.Draw -= this.windowSystem.Draw;
         this.windowSystem.RemoveAllWindows();
+    }
+
+    private static IReadOnlyList<Release> LoadChangelog()
+    {
+        using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("CHANGELOG.md");
+        if (stream is null)
+            return [];
+
+        using var reader = new StreamReader(stream);
+        return Changelog.Parse(reader.ReadToEnd());
+    }
+
+    private static void MarkSeen(Configuration config, Version seen)
+    {
+        var version = seen.ToString();
+        if (config.LastSeenVersion == version)
+            return;
+
+        config.LastSeenVersion = version;
+        config.Save();
+        Diagnostics.Event($"changelog seen up to {version}");
     }
 
     private void Toggle()
