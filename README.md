@@ -5,6 +5,7 @@
 [![GitHub License](https://img.shields.io/github/license/Valiice/RollCall?style=flat-square&color=orange)](LICENSE.md)
 [![GitHub Issues](https://img.shields.io/github/issues/Valiice/RollCall?style=flat-square)](https://github.com/Valiice/RollCall/issues)
 [![Download Latest Zip](https://img.shields.io/badge/Download-Latest%20Zip-blue?style=flat-square)](https://github.com/Valiice/RollCall/releases/latest/download/RollCall.zip)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/Kv8Z7fxRwy)
 
 See who has not rolled on loot yet.
 
@@ -52,8 +53,8 @@ The game only announces other players' numbers at the moment an item is awarded.
 
 - Your own number shows as soon as you roll.
 - When an item is awarded it stays on the card as "awarded", with every roll listed and the winner in green.
-- After the duty is complete, awarded items keep the card open for 30 seconds.
-- During a duty, awarded items are only listed while the card is already open. They never open the card themselves.
+- After the duty is complete, awarded items keep the card open for 30 seconds. The time is a setting.
+- During a duty, awarded items are only listed while the card is already open. A setting lets them open the card mid duty as well.
 - An item that goes to someone without a roll being announced shows that player with "no roll". This happens when the timer runs out and nobody rolled.
 
 ## Settings
@@ -63,6 +64,8 @@ The cog in the header opens the settings.
 | Setting | Default | Does |
 |---------|---------|------|
 | Debug trace | Off | Writes loot, rolls and party state to `trace.log` in the plugin's config folder, for troubleshooting. |
+| Keep awarded items (seconds) | 30 | How long an awarded item and its rolls stay on the card. 0 turns it off. |
+| Show awarded items during the duty | Off | Lets awarded items open the card mid duty, not only after the duty is complete. |
 | Hide Support button | Off | Removes the Ko-fi button from the header. |
 
 ## Limitations
@@ -76,6 +79,12 @@ The cog in the header opens the settings.
 ## Privacy
 
 RollCall only reads what the game already sent to your client. Nothing is requested from the server and nothing leaves your machine.
+
+## Help and support
+
+Questions, bug reports and ideas are welcome on Discord: [join Vali's Plugins](https://discord.gg/Kv8Z7fxRwy).
+
+The plugin is free and stays free. If you want to say thanks, you can [buy me a coffee on Ko-fi](https://ko-fi.com/valiice). A donation is only a thank-you and buys nothing extra.
 
 ## License & Copyright
 
