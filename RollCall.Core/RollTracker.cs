@@ -26,7 +26,6 @@ public sealed class RollTracker
 {
     private const float TimedOutBelow = 1f;
     private const float LateAfter = 5f;
-    private const float ResultSeconds = 30f;
     private const string NoRoll = "no roll";
 
     private readonly List<(Player Who, uint ItemId)> pending = [];
@@ -50,6 +49,8 @@ public sealed class RollTracker
 
     public int Blockers { get; private set; }
 
+    public float ResultSeconds { get; set; } = 30f;
+
     public void Acted(Player who, uint itemId)
     {
         this.pending.Add((who, itemId));
@@ -69,7 +70,7 @@ public sealed class RollTracker
     // An item that times out with nobody rolling goes to a player with no roll announced at all.
     public void Won(Player who, uint itemId)
     {
-        if (!this.rolls.Remove(itemId, out var batch) && !this.Tracks(itemId))
+        if ((!this.rolls.Remove(itemId, out var batch) && !this.Tracks(itemId)) || this.ResultSeconds <= 0)
             return;
         IEnumerable<Roll> ranked = batch is null
             ? [new Roll(who.Name, NoRoll, true)]
@@ -77,7 +78,7 @@ public sealed class RollTracker
                 .OrderByDescending(r => r.Who == who)
                 .ThenByDescending(r => r.Value)
                 .Select(r => new Roll(r.Who.Name, $"{r.Kind} {r.Value}", r.Who == who));
-        this.results.Add(new ItemResult(itemId, [.. ranked], this.clock + ResultSeconds));
+        this.results.Add(new ItemResult(itemId, [.. ranked], this.clock + this.ResultSeconds));
     }
 
     public void ClearResults() => this.results.Clear();

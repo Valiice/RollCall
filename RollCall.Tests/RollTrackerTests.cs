@@ -306,6 +306,17 @@ public class RollTrackerTests
     }
 
     [Fact]
+    public void ZeroResultSecondsKeepsNoResults()
+    {
+        this.tracker.ResultSeconds = 0;
+        this.Update(Slot(1, 10));
+        this.tracker.Rolled(A, 10, "Need", 55);
+        this.tracker.Won(A, 10);
+
+        Assert.Empty(this.tracker.Results);
+    }
+
+    [Fact]
     public void ObtainOrRollForUntrackedItemIsIgnored()
     {
         this.Update(Slot(1, 10));

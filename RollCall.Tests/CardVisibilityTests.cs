@@ -68,6 +68,12 @@ public class CardVisibilityTests
     }
 
     [Fact]
+    public void ResultsShowDuringTheDutyWhenAskedTo()
+    {
+        Assert.True(this.card.Update(new CardInputs(false, true, false, false, false, false, ResultsDuringDuty: true), Step));
+    }
+
+    [Fact]
     public void DismissedCardStaysHiddenForResults()
     {
         this.Tick(loot: true, window: true, done: true);
